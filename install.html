@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1d2733">
+<title>Install Metron Field</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#1d2733;--card:#26323f;--ink:#e9eef3;--mute:#9aa8b6;--hi:#f2b705}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",Roboto,sans-serif;padding:20px}
+main{width:100%;max-width:380px;text-align:center}img{width:96px;height:96px;border-radius:22px;margin-bottom:14px}
+h1{margin:0 0 6px;font-size:28px}p{color:var(--mute);margin:0 0 22px}
+button,a.b{display:block;width:100%;padding:16px;border:0;border-radius:12px;background:var(--hi);color:#17202b;font:700 18px inherit;font-family:inherit;text-decoration:none;margin-bottom:12px}
+a.b.g{background:none;border:1px solid #364453;color:var(--ink);font-weight:600}
+#st{font-size:14px;color:var(--mute);min-height:42px}.ok{color:#5fd08f}
+</style></head><body><main>
+<img src="icons/icon-192.png" alt="Metron Field icon"><h1>Metron Field</h1>
+<p>Scanner PC ko WiFi se control karo. Ek baar install karo, phir app ki tarah chalao.</p>
+<button id="ib" disabled>Install app</button>
+<a class="b g" href="index.html">Browser mein kholo</a>
+<div id="st">Check ho raha hai…</div>
+</main>
+<script>
+let dp;const $=s=>document.querySelector(s),st=$('#st'),ib=$('#ib');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>st.textContent='Service worker error: '+e.message);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.disabled=false;st.innerHTML='<span class="ok">✓ Install ke liye taiyaar</span>'});
+addEventListener('appinstalled',()=>{ib.disabled=true;st.innerHTML='<span class="ok">✓ Install ho gaya. Home screen se kholo.</span>'});
+ib.onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null};
+if(matchMedia('(display-mode: standalone)').matches){ib.disabled=true;st.textContent='App pehle se install hai.'}
+setTimeout(async()=>{if(dp||matchMedia('(display-mode: standalone)').matches)return;const r=[];
+ try{const m=await (await fetch('manifest.webmanifest',{cache:'no-store'})).json();r.push('✅ manifest');for(const i of m.icons){const x=await fetch(i.src,{cache:'no-store'});r.push((x.ok?'✅ ':'❌ ')+i.src)}}catch(e){r.push('❌ manifest.webmanifest nahi mila')}
+ const sw=await navigator.serviceWorker.getRegistration().catch(()=>0);r.push((sw?'✅ ':'❌ ')+'service worker');
+ st.innerHTML='Abhi install option nahi aaya. Jaanch:<br>'+r.join('<br>')+'<br>Chrome mein hi kholo aur page reload karo.'},2500);
+</script></body></html>
