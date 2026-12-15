@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2733"><title>Metron Field</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17202b;--mute:#5d6b7a;--line:#d5dce3;--hi:#f2b705;--rec:#d6332a;--ok:#2e8b57}
+@media(prefers-color-scheme:dark){:root{--bg:#1d2733;--card:#26323f;--ink:#e9eef3;--mute:#9aa8b6;--line:#364453}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--hi)}
+header h1{font-size:20px;margin:0;flex:1;letter-spacing:.02em;line-height:1.1}header small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--rec)}.dot.on{background:var(--ok)}
+main{flex:1;position:relative;overflow:hidden}.pane{position:absolute;inset:0;overflow:auto;padding:14px;display:none}.pane.a{display:block}
+.pane.fr{padding:0}.pane iframe{width:100%;height:100%;border:0;background:#fff}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;padding:9px 0 10px;background:none;border:0;color:var(--mute);font:inherit;font-size:13px}nav button i{display:block;font-style:normal;font-size:20px}
+nav button.a{color:var(--ink);font-weight:600;box-shadow:inset 0 3px var(--hi)}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.row{display:flex;align-items:center;gap:12px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.row b{display:block;overflow-wrap:anywhere}.row small{color:var(--mute)}.row .g{flex:1;min-width:0}
+.av{width:52px;height:52px;border-radius:8px;background:#0d141c center/cover;display:grid;place-items:center;color:var(--hi);font-weight:700;font-size:20px;flex:none}
+.btn{padding:11px 16px;border:0;border-radius:8px;background:var(--hi);color:#17202b;font:600 15px inherit;font-family:inherit}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}.btn.red{background:var(--rec);color:#fff}
+.seg{display:flex;gap:8px;margin-bottom:10px}.seg .btn{flex:1}.c{text-align:center;color:var(--mute)}
+#conn{position:fixed;inset:0;background:var(--bg);z-index:8;overflow:auto;padding:calc(30px + env(safe-area-inset-top)) 20px 30px}
+#conn h2{font-size:30px;line-height:1.1;margin:0 0 6px}#conn p{color:var(--mute);margin:0 0 20px}
+.ring{width:120px;height:120px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--hi);margin:18px auto;animation:sp 1.2s linear infinite;display:grid;place-items:center}
+.ring.ok{animation:none;border-color:var(--ok)}@keyframes sp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+.step{display:flex;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}.step b{color:var(--hi)}
+#viewer{position:fixed;inset:0;background:#0d141c;display:none;flex-direction:column;z-index:6;padding-top:env(safe-area-inset-top)}
+#viewer .bar{display:flex;gap:8px;padding:8px 10px;color:#fff;align-items:center}#viewer iframe{flex:1;border:0;background:#fff}
+#toast,#dlg{position:fixed;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:8px;display:none;z-index:9}
+#dlg{bottom:auto;top:30%;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+:root{--sh:0 1px 3px rgba(20,30,45,.08)}
+.pane{animation:fi .2s}@keyframes fi{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){.pane{animation:none}}
+.row{border-radius:14px;box-shadow:var(--sh)}.row.s{box-shadow:inset 0 0 0 2px var(--hi),var(--sh)}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--hi);flex:none;padding:0}.fi{font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh);transition:transform .15s}.card:active{transform:scale(.97)}
+.card .im{aspect-ratio:4/3;background:#0d141c center/cover;display:grid;place-items:center;color:var(--hi);font-size:38px;font-weight:700}
+.card .t{padding:10px 12px}.card .t b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.card small{color:var(--mute)}
+.path{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute);margin-bottom:10px;flex-wrap:wrap}.path button{background:none;border:0;color:var(--ink);font:inherit;padding:4px 6px;border-radius:6px}.path b{font-weight:700}
+.selbar{position:sticky;top:0;z-index:3;margin:-14px -14px 12px;padding:10px 12px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:8px;animation:fi .15s}
+.selbar span{flex:1;font-weight:600}.selbar .btn{padding:8px 12px;font-size:14px}.selbar .btn.ghost{color:inherit;border-color:#8a96a3}
+#ins{position:fixed;left:16px;right:16px;top:22%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;display:none;z-index:9;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#ins li{margin:6px 0}#ins small{color:var(--mute)}
+header{background:var(--card);box-shadow:var(--sh)}header h1{font-size:19px;font-weight:700}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+</style></head><body>
+<header><span class="dot" id="dot"></span><h1>Metron Field<small id="hl"></small></h1><button class="btn ghost" id="inst" onclick="install()" aria-label="Install app">⤓ Install</button><button class="btn ghost" onclick="showConn()" aria-label="Change connection">⇄</button></header>
+<main>
+ <section class="pane a" id="p-maps"></section>
+ <section class="pane fr" id="p-rec"></section>
+ <section class="pane fr" id="p-proc"></section>
+ <section class="pane" id="p-data"></section>
+</main>
+<nav><button data-v="maps" class="a"><i>🗺</i>Maps</button><button data-v="rec"><i>⏺</i>Record</button><button data-v="proc"><i>⚙</i>Process</button><button data-v="data"><i>🗂</i>Data</button></nav>
+<div id="viewer"><div class="bar"><button class="btn" onclick="closeV()">‹ Back</button><b id="vt" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><a class="btn ghost" id="vo" style="color:#fff;text-decoration:none" target="_blank">Open</a></div><iframe id="vf" allow="fullscreen"></iframe></div>
+<div id="conn">
+ <h2>Connect to scanner</h2><p>Phone ko Ubuntu PC ke hotspot se connect karo.</p>
+ <div class="ring" id="ring"><span id="ri" style="font-size:34px">📡</span></div>
+ <p class="c" id="cs" style="margin-bottom:18px">Checking PC hotspot…</p>
+ <div id="help">
+  <div class="step"><b>1</b><span>PC par hotspot ON karo (Settings → WiFi → Turn On Hotspot) aur MetronX servers chalu rakho.</span></div>
+  <div class="step"><b>2</b><span>Phone ke WiFi mein PC ka hotspot chuno aur connect karo. Yahan app khud pata laga lega.</span></div>
+  <a class="btn" style="display:block;text-align:center;text-decoration:none;margin:12px 0" onclick="sessionStorage.mfw=1" href="intent:#Intent;action=android.settings.WIFI_SETTINGS;end">Open WiFi settings · nearby networks</a><button class="btn ghost" style="width:100%;margin-bottom:12px" onclick="wake()">WiFi connect ho gaya? Continue ›</button><div id="nets"></div>
+  <p class="c" style="font-size:13px;margin:0 0 14px">Browser WiFi networks ki list nahi dikha sakta; Android ki WiFi settings mein poori list milegi. Connect hote hi wapas aa jao.</p>
+ </div>
+ <details><summary>Router WiFi ya alag IP</summary><br><div class="seg"><input id="hi" inputmode="decimal" placeholder="10.42.0.1"><button class="btn ghost" onclick="setHost()">Use</button></div><small class="c">PC ka IP: Ubuntu par <code>hostname -I</code></small></details>
+</div>
+<div id="ins"><b style="font-size:18px">Android app ki tarah install karo</b><ol><li>Chrome mein ⋮ menu kholo</li><li><b>Install app</b> ya <b>Add to Home screen</b> dabao</li></ol><small>Agar “Install app” na dikhe: Chrome mein <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> kholo, apna <code>http://10.42.0.1:8099</code> (jahan se app khul rahi hai) daalo, Enabled karo, Relaunch karo.</small><br><br><button class="btn" style="width:100%" onclick="ins.style.display='none'">OK</button></div>
+<div id="toast"></div><div id="dlg"><p id="dq"></p><div class="seg"><button class="btn ghost" onclick="dlg.style.display='none'">Cancel</button><button class="btn red" id="dy">Delete</button></div></div>
+<script>
+const $=s=>document.querySelector(s);const P={data:8000,rec:8088,proc:5173};
+let C=JSON.parse(localStorage.getItem('mf2')||'{}');C.host=C.host||'10.42.0.1';
+const U=(k,p)=>'http://'+C.host+':'+P[k]+p,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=b=>b>1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(1)+' MB';
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500)}
+function ask(t,f){$('#dq').textContent=t;dlg.style.display='block';$('#dy').onclick=()=>{dlg.style.display='none';f()}}
+async function reach(ms=2500){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{await fetch(U('data','/maps'),{mode:'no-cors',signal:c.signal,cache:'no-store'});return true}catch(e){return false}finally{clearTimeout(t)}}
+let online=false,timer;const SECURE=location.protocol==='https:';
+async function tick(){if(SECURE){if($('#conn').style.display!='none'){$('#cs').textContent='Phone ko PC hotspot se jodo, phir Continue dabao';$('#ring').style.animation='none'}return}
+const ok=await reach();online=ok;$('#dot').className='dot'+(ok?' on':'');
+ if($('#conn').style.display!='none'){$('#ring').className='ring'+(ok?' ok':'');$('#ri').textContent=ok?'✓':'📡';$('#cs').textContent=ok?'PC mil gaya ('+C.host+')':'PC hotspot nahi mila. Connect karo…';if(ok){setTimeout(enter,500)}}}
+function showConn(){$('#conn').style.display='block';$('#hi').value=C.host}
+function enter(){if($('#conn').style.display=='none')return;$('#conn').style.display='none';localStorage.setItem('mf2',JSON.stringify(C));$('#hl').textContent=C.host+(C.host=='10.42.0.1'?' · PC hotspot':' · WiFi');frames={};['rec','proc'].forEach(k=>$('#p-'+k).innerHTML='');go(view,true)}
+function setHost(){const h=$('#hi').value.trim();if(h){C.host=h;tick()}}
+setInterval(tick,3000);tick();
+function wake(){if($('#conn').style.display=='none')return;if(SECURE){enter();return}$('#cs').textContent='Wapas aa gaye. PC check ho raha hai…';$('#ring').className='ring';tick();let n=0;clearInterval(window._w);window._w=setInterval(()=>{if($('#conn').style.display=='none'||++n>30)return clearInterval(window._w);tick()},1000)}
+function back(){if(sessionStorage.mfw||$('#conn').style.display!='none'){sessionStorage.removeItem('mfw');wake()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});addEventListener('focus',back);addEventListener('pageshow',back);addEventListener('online',wake);
+if(navigator.connection)navigator.connection.addEventListener('change',wake);
+let view='maps',frames={};const SEC={maps:'Maps',rec:'Recording',proc:'Processing',data:'Data Management'};
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>$('#inst').style.display='none');
+if(SECURE){const f=document.querySelector('#ins small');if(f)f.style.display='none'}
+if(matchMedia('(display-mode: standalone)').matches)$('#inst').style.display='none';
+if(window.Native){$('#inst').style.display='none';const h=document.querySelector('#help p.c');if(h)h.style.display='none'}
+function nets(){if(!window.Native||$('#conn').style.display=='none')return;try{const l=JSON.parse(Native.wifiList());$('#nets').innerHTML=l.length?'<p class="c" style="margin:0 0 6px">Nearby networks · tap karke connect karo</p>'+l.map(n=>`<div class="row" onclick="sessionStorage.mfw=1;Native.openWifi()"><span class="fi">${n.secure?'🔒':'📶'}</span><div class="g"><b>${esc(n.ssid)}</b><small>${'▂▄▆█'.slice(0,Math.max(1,n.level))}</small></div><span>›</span></div>`).join(''):'<p class="c">WiFi ON karo aur Location permission do, tab nearby networks dikhenge.</p>'}catch(e){}}
+setInterval(nets,4000);setTimeout(nets,800);
+function launch(v){const L={maps:[['🗺 Maps list',U('data','/maps')]],rec:[['⏺ Recording',U('rec','/start.html')]],proc:[['⚙ Processing',U('proc','/processing-create-map.html')]],data:[['🗺 Maps',U('data','/maps')],['🎒 Rosbags',U('data','/rosbags')]]}[v],p=$('#p-'+v);p.classList.remove('fr');
+ p.innerHTML='<p class="c">Pehle PC hotspot se connect raho. Chrome HTTPS app ke andar local PC ke pages embed nahi karne deta, isliye page neeche ke button se seedha khulta hai.</p>'+L.map(([t,u])=>`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:12px 0;padding:20px;font-size:19px" href="${u}">${t} kholo ›</a>`).join('')}
+function install(){if(dp){dp.prompt();dp=null}else ins.style.display='block'}
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;go(view)});
+function go(v,force){if(SECURE){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('a',b.dataset.v==v));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('a',p.id=='p-'+v));$('#hl').textContent=SEC[v]+' · '+C.host;launch(v);return}$('#hl').textContent=SEC[v]+' · '+C.host+(C.host=='10.42.0.1'?' (hotspot)':'');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('a',b.dataset.v==v));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('a',p.id=='p-'+v));
+ if(v=='rec'||v=='proc'){if(!frames[v]||force){frames[v]=1;const u=v=='rec'?U('rec','/start.html'):U('proc','/processing-create-map.html');$('#p-'+v).innerHTML='<iframe src="'+u+'" allow="fullscreen"></iframe>'}}
+ if(v=='maps')loadMaps();if(v=='data')renderData()}
+async function getList(path){const r=await fetch(U('data',path),{cache:'no-store'});const t=await r.text();let j;
+ try{j=JSON.parse(t)}catch(e){const d=new DOMParser().parseFromString(t,'text/html');return[...d.querySelectorAll('a')].map(a=>({name:decodeURIComponent((a.getAttribute('href')||'').split('/').filter(Boolean).pop()||a.textContent).trim()})).filter(x=>x.name&&!x.name.startsWith('.'))}
+ if(!Array.isArray(j))j=j.maps||j.rosbags||j.bags||j.items||j.data||j.files||Object.values(j).find(Array.isArray)||[];
+ return j.map(x=>typeof x=='string'?{name:x}:{name:x.name||x.id||x.title||x.map||x.filename||'?',size:x.size,thumb:x.thumbnail||x.thumb||x.preview||x.image})}
+const th=n=>'hsl('+([...n].reduce((a,c)=>a+c.charCodeAt(0),0)%360)+' 40% 18%)';
+const thumb=x=>x.thumb?(/^https?:/.test(x.thumb)?x.thumb:U('data',x.thumb.startsWith('/')?x.thumb:'/'+x.thumb)):'';
+let mapsQ='',mapsL=[];
+async function loadMaps(){const p=$('#p-maps');if(!p.firstChild)p.innerHTML='<div class="seg"><input id="mq" placeholder="Search maps" oninput="mapsQ=this.value;drawMaps()"><button class="btn ghost" onclick="loadMaps()" aria-label="Refresh">↻</button></div><div id="ml"><p class="c">Loading maps…</p></div>';
+ try{mapsL=await getList('/maps');drawMaps()}catch(e){$('#ml').innerHTML='<p class="c">Maps list load nahi hui (server CORS ya band). Seedha server ka page dikha raha hoon.</p><iframe src="'+U('data','/maps')+'" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>'}}
+function drawMaps(){const r=mapsL.filter(x=>x.name.toLowerCase().includes(mapsQ.toLowerCase()));$('#ml').innerHTML='<div class="path" style="margin:12px 0 0"><b>📁 Maps</b><span style="flex:1"></span><small>'+r.length+' maps</small></div>'+(r.length?'<div class="grid">'+r.map(x=>`<div class="card" tabindex="0" onclick="openV(${mapsL.indexOf(x)})"><div class="im" style="background-color:${th(x.name)};${thumb(x)?"background-image:url('"+thumb(x)+"')":''}">${thumb(x)?'':esc(x.name[0].toUpperCase())}</div><div class="t"><b>${esc(x.name)}</b><small>${x.size?fmt(x.size):'Tap to view'}</small></div></div>`).join('')+'</div>':'<p class="c">Koi map nahi mila.</p>')}
+function openV(i){const n=mapsL[i].name,u=U('proc','/pointcloud-viewer.html?map='+encodeURIComponent(n));$('#vt').textContent=n;$('#vf').src=u;$('#vo').href=u;$('#viewer').style.display='flex'}
+function closeV(){$('#viewer').style.display='none';$('#vf').src='about:blank'}
+let dk='maps',sel=new Set(),dq='';
+const filt=()=>(window.dL||[]).filter(x=>x.name.toLowerCase().includes(dq.toLowerCase()));
+async function renderData(){sel.clear();const nm=dk=='maps'?'Maps':'Rosbags';
+ $('#p-data').innerHTML=`<div id="selhost"></div><div class="path"><button onclick="dk='maps';renderData()">📁 Data</button>›<button onclick="renderData()"><b>${nm}</b></button><span style="flex:1"></span><small id="cnt"></small><button onclick="selAll()">Select all</button></div><div class="path" style="margin-top:-8px"><small>${esc(C.host)}:8000/${dk}</small></div><div class="seg"><button class="btn ${dk=='maps'?'':'ghost'}" onclick="dk='maps';renderData()">🗺 Maps</button><button class="btn ${dk=='rosbags'?'':'ghost'}" onclick="dk='rosbags';renderData()">🎒 Rosbags</button></div><input placeholder="Search ${nm.toLowerCase()}" oninput="dq=this.value;drawData()" value="${esc(dq)}"><div id="dl"><p class="c">Loading…</p></div>`;
+ try{window.dL=await getList('/'+dk);drawData()}catch(e){$('#dl').innerHTML='<p class="c">List load nahi hui. Connection ya server check karo.</p>'}}
+function drawData(){const r=filt();$('#cnt').textContent=r.length+' items';$('#dl').innerHTML=r.length?r.map(x=>`<label class="row"><input type="checkbox" value="${esc(x.name)}" onchange="tog(this)"><span class="fi">${dk=='maps'?'🗺':'🎒'}</span><div class="g"><b>${esc(x.name)}</b>${x.size?'<small>'+fmt(x.size)+'</small>':''}</div></label>`).join(''):'<p class="c">Khali hai.</p>';updSel()}
+function updSel(){const n=sel.size,all=filt().length>0&&filt().every(x=>sel.has(x.name));
+ $('#selhost').innerHTML=n?`<div class="selbar"><button class="btn ghost" onclick="clearSel()" aria-label="Clear selection">✕</button><span>${n} selected</span><button class="btn ghost" onclick="${all?'clearSel()':'selAll()'}">${all?'Deselect all':'Select all'}</button><button class="btn red" onclick="del()">Delete</button></div>`:'';
+ document.querySelectorAll('#dl .row').forEach(r=>{const c=r.querySelector('input');c.checked=sel.has(c.value);r.classList.toggle('s',c.checked)})}
+function selAll(){filt().forEach(x=>sel.add(x.name));updSel()}
+function clearSel(){sel.clear();updSel()}
+function tog(c){c.checked?sel.add(c.value):sel.delete(c.value);updSel()}
+function del(){if(!sel.size)return;ask(sel.size+' item delete karne hain? Wapas nahi aayenge.',async()=>{try{for(const n of sel){const r=await fetch(U('data','/'+dk+'/'+encodeURIComponent(n)),{method:'DELETE'});if(!r.ok)throw Error('Server ne delete mana kiya ('+r.status+')')}toast('Deleted');renderData()}catch(e){toast(e.message)}})}
+if(!SECURE)loadMaps();
+</script></body></html>
