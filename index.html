@@ -67,7 +67,7 @@ header{background:var(--card);box-shadow:var(--sh)}header h1{font-size:19px;font
  </div>
  <details><summary>Router WiFi ya alag IP</summary><br><div class="seg"><input id="hi" inputmode="decimal" placeholder="10.42.0.1"><button class="btn ghost" onclick="setHost()">Use</button></div><small class="c">PC ka IP: Ubuntu par <code>hostname -I</code></small></details>
 </div>
-<div id="ins"><b style="font-size:18px">Android app ki tarah install karo</b><ol><li>Chrome mein ⋮ menu kholo</li><li><b>Install app</b> ya <b>Add to Home screen</b> dabao</li></ol><small>Agar “Install app” na dikhe: Chrome mein <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> kholo, apna <code>http://10.42.0.1:8099</code> (jahan se app khul rahi hai) daalo, Enabled karo, Relaunch karo.</small><br><br><button class="btn" style="width:100%" onclick="ins.style.display='none'">OK</button></div>
+<div id="ins"><b style="font-size:18px">Android app ki tarah install karo</b><ol><li>Chrome mein ⋮ menu kholo</li><li><b>Install app</b> ya <b>Add to Home screen</b> dabao</li></ol><div id="chk" style="font-size:14px;margin:8px 0"></div><small>Agar “Install app” na dikhe: Chrome mein <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> kholo, apna <code>http://10.42.0.1:8099</code> (jahan se app khul rahi hai) daalo, Enabled karo, Relaunch karo.</small><br><br><button class="btn" style="width:100%" onclick="ins.style.display='none'">OK</button></div>
 <div id="toast"></div><div id="dlg"><p id="dq"></p><div class="seg"><button class="btn ghost" onclick="dlg.style.display='none'">Cancel</button><button class="btn red" id="dy">Delete</button></div></div>
 <script>
 const $=s=>document.querySelector(s);const P={data:8000,rec:8088,proc:5173};
@@ -98,7 +98,17 @@ function nets(){if(!window.Native||$('#conn').style.display=='none')return;try{c
 setInterval(nets,4000);setTimeout(nets,800);
 function launch(v){const L={maps:[['🗺 Maps list',U('data','/maps')]],rec:[['⏺ Recording',U('rec','/start.html')]],proc:[['⚙ Processing',U('proc','/processing-create-map.html')]],data:[['🗺 Maps',U('data','/maps')],['🎒 Rosbags',U('data','/rosbags')]]}[v],p=$('#p-'+v);p.classList.remove('fr');
  p.innerHTML='<p class="c">Pehle PC hotspot se connect raho. Chrome HTTPS app ke andar local PC ke pages embed nahi karne deta, isliye page neeche ke button se seedha khulta hai.</p>'+L.map(([t,u])=>`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:12px 0;padding:20px;font-size:19px" href="${u}">${t} kholo ›</a>`).join('')}
-function install(){if(dp){dp.prompt();dp=null}else ins.style.display='block'}
+async function check(){const R=[],ok=(t,g,d)=>R.push((g?'✅ ':'❌ ')+t+(d?' — '+d:''));
+ ok('HTTPS',location.protocol==='https:',location.protocol);
+ const l=document.querySelector('link[rel=manifest]');let m;
+ try{const r=await fetch(l.href,{cache:'no-store'});ok('manifest.json mila',r.ok,r.status);m=await r.json()}catch(e){ok('manifest.json padh nahi paya',0)}
+ if(m){ok('name',!!(m.name||m.short_name));ok('display',['standalone','fullscreen','minimal-ui'].includes(m.display),m.display);
+  const st=new URL(m.start_url||'.',l.href),sc=new URL(m.scope||'.',l.href);ok('start_url scope ke andar',st.href.startsWith(sc.href));
+  for(const i of m.icons||[]){try{const r=await fetch(new URL(i.src,l.href),{cache:'no-store'}),b=await createImageBitmap(await r.blob());ok('icon '+i.src,r.ok&&b.width>=144,b.width+'px')}catch(e){ok('icon '+i.src+' nahi mila',0)}}}
+ let sw=false;try{sw=!!(await navigator.serviceWorker.getRegistration())}catch(e){}
+ ok('service worker',sw,sw?'':'register nahi hua');
+ ok('app browser mein khuli hai (installed nahi)',!matchMedia('(display-mode: standalone)').matches);return R}
+async function install(){if(dp){dp.prompt();dp=null;return}ins.style.display='block';const c=$('#chk');c.textContent='Check ho raha hai…';c.innerHTML='<b>Install check:</b>'+(await check()).map(x=>'<div>'+esc(x)+'</div>').join('')}
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;go(view)});
 function go(v,force){if(SECURE){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('a',b.dataset.v==v));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('a',p.id=='p-'+v));$('#hl').textContent=SEC[v]+' · '+C.host;launch(v);return}$('#hl').textContent=SEC[v]+' · '+C.host+(C.host=='10.42.0.1'?' (hotspot)':'');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('a',b.dataset.v==v));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('a',p.id=='p-'+v));
