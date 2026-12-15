@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1d2733"><title>Metron Field</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#1d2733"><title>Metron Field</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <style>
 :root{--bg:#eef1f4;--card:#fff;--ink:#17202b;--mute:#5d6b7a;--line:#d5dce3;--hi:#f2b705;--rec:#d6332a;--ok:#2e8b57}
 @media(prefers-color-scheme:dark){:root{--bg:#1d2733;--card:#26323f;--ink:#e9eef3;--mute:#9aa8b6;--line:#364453}}
@@ -67,7 +67,7 @@ header{background:var(--card);box-shadow:var(--sh)}header h1{font-size:19px;font
  </div>
  <details><summary>Router WiFi ya alag IP</summary><br><div class="seg"><input id="hi" inputmode="decimal" placeholder="10.42.0.1"><button class="btn ghost" onclick="setHost()">Use</button></div><small class="c">PC ka IP: Ubuntu par <code>hostname -I</code></small></details>
 </div>
-<div id="ins"><b style="font-size:18px">Android app ki tarah install karo</b><ol><li>Chrome mein ⋮ menu kholo</li><li><b>Install app</b> ya <b>Add to Home screen</b> dabao</li></ol><div id="chk" style="font-size:14px;margin:8px 0"></div><small>Agar “Install app” na dikhe: Chrome mein <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> kholo, apna <code>http://10.42.0.1:8099</code> (jahan se app khul rahi hai) daalo, Enabled karo, Relaunch karo.</small><br><br><button class="btn" style="width:100%" onclick="ins.style.display='none'">OK</button></div>
+<div id="ins"><b style="font-size:18px">Android app ki tarah install karo</b><ol><li>Chrome mein ⋮ menu kholo</li><li><b>Install app</b> ya <b>Add to Home screen</b> dabao</li></ol><small>Agar “Install app” na dikhe: Chrome mein <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> kholo, apna <code>http://10.42.0.1:8099</code> (jahan se app khul rahi hai) daalo, Enabled karo, Relaunch karo.</small><br><br><button class="btn" style="width:100%" onclick="ins.style.display='none'">OK</button></div>
 <div id="toast"></div><div id="dlg"><p id="dq"></p><div class="seg"><button class="btn ghost" onclick="dlg.style.display='none'">Cancel</button><button class="btn red" id="dy">Delete</button></div></div>
 <script>
 const $=s=>document.querySelector(s);const P={data:8000,rec:8088,proc:5173};
@@ -77,41 +77,27 @@ const fmt=b=>b>1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(1)+' MB';
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3500)}
 function ask(t,f){$('#dq').textContent=t;dlg.style.display='block';$('#dy').onclick=()=>{dlg.style.display='none';f()}}
 async function reach(ms=2500){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{await fetch(U('data','/maps'),{mode:'no-cors',signal:c.signal,cache:'no-store'});return true}catch(e){return false}finally{clearTimeout(t)}}
-let online=false,timer;const SECURE=location.protocol==='https:';
-async function tick(){if(SECURE){if($('#conn').style.display!='none'){$('#cs').textContent='Phone ko PC hotspot se jodo, phir Continue dabao';$('#ring').style.animation='none'}return}
-const ok=await reach();online=ok;$('#dot').className='dot'+(ok?' on':'');
+let online=false,timer;
+async function tick(){const ok=await reach();online=ok;$('#dot').className='dot'+(ok?' on':'');
  if($('#conn').style.display!='none'){$('#ring').className='ring'+(ok?' ok':'');$('#ri').textContent=ok?'✓':'📡';$('#cs').textContent=ok?'PC mil gaya ('+C.host+')':'PC hotspot nahi mila. Connect karo…';if(ok){setTimeout(enter,500)}}}
 function showConn(){$('#conn').style.display='block';$('#hi').value=C.host}
 function enter(){if($('#conn').style.display=='none')return;$('#conn').style.display='none';localStorage.setItem('mf2',JSON.stringify(C));$('#hl').textContent=C.host+(C.host=='10.42.0.1'?' · PC hotspot':' · WiFi');frames={};['rec','proc'].forEach(k=>$('#p-'+k).innerHTML='');go(view,true)}
 function setHost(){const h=$('#hi').value.trim();if(h){C.host=h;tick()}}
 setInterval(tick,3000);tick();
-function wake(){if($('#conn').style.display=='none')return;if(SECURE){enter();return}$('#cs').textContent='Wapas aa gaye. PC check ho raha hai…';$('#ring').className='ring';tick();let n=0;clearInterval(window._w);window._w=setInterval(()=>{if($('#conn').style.display=='none'||++n>30)return clearInterval(window._w);tick()},1000)}
+function wake(){if($('#conn').style.display=='none')return;$('#cs').textContent='Wapas aa gaye. PC check ho raha hai…';$('#ring').className='ring';tick();let n=0;clearInterval(window._w);window._w=setInterval(()=>{if($('#conn').style.display=='none'||++n>30)return clearInterval(window._w);tick()},1000)}
 function back(){if(sessionStorage.mfw||$('#conn').style.display!='none'){sessionStorage.removeItem('mfw');wake()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});addEventListener('focus',back);addEventListener('pageshow',back);addEventListener('online',wake);
 if(navigator.connection)navigator.connection.addEventListener('change',wake);
 let view='maps',frames={};const SEC={maps:'Maps',rec:'Recording',proc:'Processing',data:'Data Management'};
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});addEventListener('appinstalled',()=>$('#inst').style.display='none');
-if(SECURE){const f=document.querySelector('#ins small');if(f)f.style.display='none'}
 if(matchMedia('(display-mode: standalone)').matches)$('#inst').style.display='none';
 if(window.Native){$('#inst').style.display='none';const h=document.querySelector('#help p.c');if(h)h.style.display='none'}
 function nets(){if(!window.Native||$('#conn').style.display=='none')return;try{const l=JSON.parse(Native.wifiList());$('#nets').innerHTML=l.length?'<p class="c" style="margin:0 0 6px">Nearby networks · tap karke connect karo</p>'+l.map(n=>`<div class="row" onclick="sessionStorage.mfw=1;Native.openWifi()"><span class="fi">${n.secure?'🔒':'📶'}</span><div class="g"><b>${esc(n.ssid)}</b><small>${'▂▄▆█'.slice(0,Math.max(1,n.level))}</small></div><span>›</span></div>`).join(''):'<p class="c">WiFi ON karo aur Location permission do, tab nearby networks dikhenge.</p>'}catch(e){}}
 setInterval(nets,4000);setTimeout(nets,800);
-function launch(v){const L={maps:[['🗺 Maps list',U('data','/maps')]],rec:[['⏺ Recording',U('rec','/start.html')]],proc:[['⚙ Processing',U('proc','/processing-create-map.html')]],data:[['🗺 Maps',U('data','/maps')],['🎒 Rosbags',U('data','/rosbags')]]}[v],p=$('#p-'+v);p.classList.remove('fr');
- p.innerHTML='<p class="c">Pehle PC hotspot se connect raho. Chrome HTTPS app ke andar local PC ke pages embed nahi karne deta, isliye page neeche ke button se seedha khulta hai.</p>'+L.map(([t,u])=>`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin:12px 0;padding:20px;font-size:19px" href="${u}">${t} kholo ›</a>`).join('')}
-async function check(){const R=[],ok=(t,g,d)=>R.push((g?'✅ ':'❌ ')+t+(d?' — '+d:''));
- ok('HTTPS',location.protocol==='https:',location.protocol);
- const l=document.querySelector('link[rel=manifest]');let m;
- try{const r=await fetch(l.href,{cache:'no-store'});ok('manifest.json mila',r.ok,r.status);m=await r.json()}catch(e){ok('manifest.json padh nahi paya',0)}
- if(m){ok('name',!!(m.name||m.short_name));ok('display',['standalone','fullscreen','minimal-ui'].includes(m.display),m.display);
-  const st=new URL(m.start_url||'.',l.href),sc=new URL(m.scope||'.',l.href);ok('start_url scope ke andar',st.href.startsWith(sc.href));
-  for(const i of m.icons||[]){try{const r=await fetch(new URL(i.src,l.href),{cache:'no-store'}),b=await createImageBitmap(await r.blob());ok('icon '+i.src,r.ok&&b.width>=144,b.width+'px')}catch(e){ok('icon '+i.src+' nahi mila',0)}}}
- let sw=false;try{sw=!!(await navigator.serviceWorker.getRegistration())}catch(e){}
- ok('service worker',sw,sw?'':'register nahi hua');
- ok('app browser mein khuli hai (installed nahi)',!matchMedia('(display-mode: standalone)').matches);return R}
-async function install(){if(dp){dp.prompt();dp=null;return}ins.style.display='block';const c=$('#chk');c.textContent='Check ho raha hai…';c.innerHTML='<b>Install check:</b>'+(await check()).map(x=>'<div>'+esc(x)+'</div>').join('')}
+function install(){if(dp){dp.prompt();dp=null}else ins.style.display='block'}
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;go(view)});
-function go(v,force){if(SECURE){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('a',b.dataset.v==v));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('a',p.id=='p-'+v));$('#hl').textContent=SEC[v]+' · '+C.host;launch(v);return}$('#hl').textContent=SEC[v]+' · '+C.host+(C.host=='10.42.0.1'?' (hotspot)':'');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('a',b.dataset.v==v));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('a',p.id=='p-'+v));
+function go(v,force){$('#hl').textContent=SEC[v]+' · '+C.host+(C.host=='10.42.0.1'?' (hotspot)':'');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('a',b.dataset.v==v));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('a',p.id=='p-'+v));
  if(v=='rec'||v=='proc'){if(!frames[v]||force){frames[v]=1;const u=v=='rec'?U('rec','/start.html'):U('proc','/processing-create-map.html');$('#p-'+v).innerHTML='<iframe src="'+u+'" allow="fullscreen"></iframe>'}}
  if(v=='maps')loadMaps();if(v=='data')renderData()}
 async function getList(path){const r=await fetch(U('data',path),{cache:'no-store'});const t=await r.text();let j;
@@ -139,5 +125,5 @@ function selAll(){filt().forEach(x=>sel.add(x.name));updSel()}
 function clearSel(){sel.clear();updSel()}
 function tog(c){c.checked?sel.add(c.value):sel.delete(c.value);updSel()}
 function del(){if(!sel.size)return;ask(sel.size+' item delete karne hain? Wapas nahi aayenge.',async()=>{try{for(const n of sel){const r=await fetch(U('data','/'+dk+'/'+encodeURIComponent(n)),{method:'DELETE'});if(!r.ok)throw Error('Server ne delete mana kiya ('+r.status+')')}toast('Deleted');renderData()}catch(e){toast(e.message)}})}
-if(!SECURE)loadMaps();
+loadMaps();
 </script></body></html>
